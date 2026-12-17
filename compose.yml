@@ -1,0 +1,38 @@
+# Pile du TP PDO : PHP (Apache + driver PDO PostgreSQL) + PostgreSQL.
+# A laisser dans le MEME dossier que vos fichiers .php, schema.sql et donnees.sql.
+#
+# Demarrer (1er lancement : construit l'image PHP avec pdo_pgsql) :
+#     docker compose up -d --build
+# Ouvrir dans le navigateur :  http://localhost:8181
+# La base est initialisee AUTOMATIQUEMENT : schema.sql puis donnees.sql.
+# La table des evenements se cree avec evenement.sql (voir l'activite dediee).
+# Arreter (en gardant la base)   :  docker compose down
+# Repartir d'une base vierge      :  docker compose down -v   (puis up -d --build)
+services:
+  web-php:
+    build: .
+    ports:
+      - "8181:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  postgres-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: prof_sio
+      POSTGRES_PASSWORD: SecretPassword123!
+      POSTGRES_DB: ecole_db
+    volumes:
+      # Les scripts places ici sont joues UNE FOIS, a la creation de la base,
+      # dans l'ordre alphabetique (01- avant 02-).
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./donnees.sql:/docker-entrypoint-initdb.d/02-donnees.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prof_sio -d ecole_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s

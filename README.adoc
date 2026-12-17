@@ -1,0 +1,3 @@
+= Ressources de départ - Séance 10
+
+Le diagnostic effectue une mutation avec GET et concatène une entrée utilisateur dans SQL. Ajoutez la connexion PDO de la séance 09 avant le travail.
